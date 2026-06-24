@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .env
+.env.production
 db.sqlite3
 staticfiles/
 media/

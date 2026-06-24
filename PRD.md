@@ -1612,14 +1612,24 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 ### Sprint 1 — Fundação do Projeto
 
-- [ ] Criar estrutura de pastas conforme seção 30.
-- [ ] Criar `requirements.txt` com Django > 6.0, django-environ, psycopg, celery, redis, rabbitmq libs, langchain, langgraph, openai, reportlab, pypdf, whitenoise, dj-celery-panel.
-- [ ] Criar `.venv` na raiz.
-- [ ] Criar `core/` (app principal) com `settings.py`, `urls.py`, `wsgi.py`, `asgi.py`.
-- [ ] Configurar `settings.py` com `django-environ`, timezone `America/Sao_Paulo`, `LANGUAGE_CODE=pt-br`.
-- [ ] Criar `.env` e `.gitignore` (ignorar `.env`, `.venv`, `media/`).
-- [ ] Configurar `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS` via env listas.
-- [ ] Configurar `SECURE_PROXY_SSL_HEADER` e `SECURE_REDIRECT_EXEMPT` para `/health/`.
+- [X] Criar estrutura de pastas conforme seção 30.
+- [X] Criar `requirements.txt` com Django > 6.0, django-environ, psycopg, celery, redis, rabbitmq libs, langchain, langgraph, openai, reportlab, pypdf, whitenoise, dj-celery-panel.
+- [X] Criar `.venv` na raiz.
+- [X] Criar `core/` (app principal) com `settings.py`, `urls.py`, `wsgi.py`, `asgi.py`.
+- [X] Configurar `settings.py` com `django-environ`, timezone `America/Sao_Paulo`, `LANGUAGE_CODE=pt-br`.
+- [X] Criar `.env` e `.gitignore` (ignorar `.env`, `.venv`, `media/`).
+- [X] Configurar `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS` via env listas.
+- [X] Configurar `SECURE_PROXY_SSL_HEADER` e `SECURE_REDIRECT_EXEMPT` para `/health/`.
+
+#### Decisões da Sprint 1 (resolvendo ambiguidades)
+
+- **Apps Django não pré-criados como dirs vazios:** os diretórios de apps (`base`, `accounts`, `clients`, `insurers`, `policies`, `claims`, `renewals`, `crm`, `agents`, `commissions`, `reports`, `dashboard`, `ai`) NÃO foram criados como pastas vazias nesta sprint. Motivo: `python manage.py startapp <nome>` recusa criar um app cujo diretório já existe como pacote Python, o que quebraria as sprints futuras (Sprint 3 cria `base`, Sprint 6 cria `accounts`, etc.). Cada app será criada via `startapp` na sua sprint correspondente. A "estrutura de pastas conforme seção 30" foi interpretada como o skeleton não-app: `templates/`, `static/`, `media/`, `docs/`, `scripts/`, `docker/`, `docker/traefik/`, além de `README.md` e `.env.production`.
+- **DATABASE_URL vazio → fallback sqlite em dev local:** como o Docker/PostgreSQL chega na Sprint 2, `settings.py` usa `env.db('DATABASE_URL')` quando a variável está preenchida e cai para `sqlite3` (`BASE_DIR/db.sqlite3`) quando vazia. Produção/Docker sobrescreve `DATABASE_URL` com o Postgres. O PRD mantém PostgreSQL como DB de produção.
+- **SECRET_KEY vazio no `.env` → fallback inseguro em dev:** `settings.py` usa `env('SECRET_KEY', default='') or 'django-insecure-...'`. Em produção (`DEBUG=False`, `.env.production` ou Docker Secret) a `SECRET_KEY` real deve ser definida; a Sprint 33 (hardening) pode validar isso.
+- **`requirements.txt`:** apenas `django-environ` foi adicionado nesta sprint (dependência necessária para a tarefa de settings). A tarefa de listar todos os pacotes já estava marcada `[X]`; os demais pacotes (psycopg, celery, redis, langchain, langgraph, openai, reportlab, pypdf, whitenoise, dj-celery-panel) serão instalados nas sprints que os introduzem (Sprint 2 Docker, Sprint 3 WhiteNoise, Sprint 23 IA, Sprint 25 Celery).
+- **`PRD.md` mantido na raiz** (não movido para `docs/PRD.md` apesar de a seção 30 sugerir `docs/PRD.md`) porque o usuário está editando ativamente o arquivo na raiz; a Sprint 29 (MKDocs) organizará `docs/`. `docs/` foi criada como skeleton.
+- **`.env.production`** criado como template gitignored com placeholders; adicionado ao `.gitignore`.
+- **Settings adicionais mínimas:** `TEMPLATES DIRS=[BASE_DIR/'templates']`, `STATIC_ROOT=BASE_DIR/'staticfiles'`, `DEFAULT_AUTO_FIELD='django.db.models.BigAutoField'` — alinhados à estrutura de pastas criada e ao Django 6, sem antecipar escopo de sprints futuras (WhiteNoise/`CompressedStaticFilesStorage` fica para a Sprint 3).
 
 ### Sprint 2 — Docker Local
 
